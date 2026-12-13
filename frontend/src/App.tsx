@@ -7,10 +7,10 @@ type Result = {
   probabilities: Record<string, number>;
 };
 
-function sentimentLabel(rating: number) {
-  if (rating <= 2) return "Negative 😞";
-  if (rating === 3) return "Neutral 😐";
-  return "Positive 😊";
+function sentiment(rating: number) {
+  if (rating <= 2) return { label: "Negative 😞", tone: "negative" };
+  if (rating === 3) return { label: "Neutral 😐", tone: "neutral" };
+  return { label: "Positive 😊", tone: "positive" };
 }
 
 function App() {
@@ -37,40 +37,66 @@ function App() {
     setLoading(false);
   };
 
+  const s = result ? sentiment(result.rating) : null;
+
   return (
-    <div className="app">
-      <h1>Review Rating Predictor</h1>
+    <div className="page">
+      <div className="window">
+        <div className="window-bar">
+          <span />
+          <span />
+          <span />
+        </div>
 
-      <textarea
-        rows={6}
-        placeholder="Type or paste a customer review..."
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-      />
+        <div className="window-body">
+          <h1>AI Review Analyzer</h1>
+          <p className="subtitle">Predict star ratings from customer reviews</p>
 
-      <button onClick={handlePredict} disabled={loading}>
-        {loading ? "Predicting..." : "Predict Rating"}
-      </button>
+          <label htmlFor="review">Customer Review</label>
+          <textarea
+            id="review"
+            rows={5}
+            placeholder="Type or paste a customer review..."
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+          />
 
-      {error && <p className="error">{error}</p>}
+          <button onClick={handlePredict} disabled={loading}>
+            {loading ? "Predicting..." : "Predict Rating"}
+          </button>
 
-      {result && (
-        <div className="result">
-          <div className="stars">
-            {"★".repeat(result.rating)}
-            {"☆".repeat(5 - result.rating)}
-          </div>
-          <p>
-            {result.rating} / 5 · {sentimentLabel(result.rating)}
-          </p>
-          <p className="small">
-            Confidence: {Math.round(result.confidence * 100)}%
-          </p>
-          {result.confidence < 0.4 && (
-            <p className="small">Model is not very sure about this one.</p>
+          {error && <p className="error">{error}</p>}
+
+          {result && s && (
+            <div className="result">
+              <div className="result-head">
+                <h2>Predicted Star Rating</h2>
+                <span className={`pill ${s.tone}`}>{s.label}</span>
+              </div>
+
+              <div className="stars-row">
+                <div className="stars">
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <span key={n} className={n <= result.rating ? "on" : "off"}>
+                      ★
+                    </span>
+                  ))}
+                </div>
+                <span className="score">{result.rating} / 5</span>
+              </div>
+
+              <div className="confidence">
+                <div className="badge">{Math.round(result.confidence * 100)}%</div>
+                <span>Confidence</span>
+              </div>
+
+              {result.confidence < 0.4 && (
+                <p className="note">Model is not very sure about this one.</p>
+              )}
+            </div>
           )}
         </div>
-      )}
+      </div>
     </div>
   );
 }

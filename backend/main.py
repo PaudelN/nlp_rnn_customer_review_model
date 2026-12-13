@@ -18,7 +18,6 @@ with open(MODELS_DIR / "tokenizer.pkl", "rb") as f:
 
 app = FastAPI(title="Review Rating API")
 
-# lets your frontend call this API later
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
